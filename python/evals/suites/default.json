@@ -1,0 +1,437 @@
+[
+  {
+    "id": "fix-greeting-typo",
+    "prompt": "greeting.txt says 'helo world'. Fix the typo so it says 'hello world', keeping the trailing newline.",
+    "verify": "grep -qx 'hello world' greeting.txt",
+    "files": {
+      "greeting.txt": "helo world\n"
+    },
+    "scripted": [
+      [
+        {
+          "tool": "edit",
+          "args": {
+            "path": "greeting.txt",
+            "old": "helo",
+            "new": "hello"
+          }
+        }
+      ]
+    ]
+  },
+  {
+    "id": "fix-python-add",
+    "prompt": "calc.py's add function subtracts instead of adding. Make add return the sum of its arguments.",
+    "verify": "python -c \"from calc import add; assert add(2, 3) == 5 and add(-1, 1) == 0\"",
+    "files": {
+      "calc.py": "def add(a, b):\n    return a - b\n"
+    },
+    "scripted": [
+      [
+        {
+          "tool": "edit",
+          "args": {
+            "path": "calc.py",
+            "old": "return a - b",
+            "new": "return a + b"
+          }
+        }
+      ]
+    ]
+  },
+  {
+    "id": "add-python-multiply",
+    "prompt": "Add a mul(a, b) function to utils.py that returns the product of a and b.",
+    "verify": "python -c \"from utils import add, mul; assert add(2, 3) == 5 and mul(4, 5) == 20\"",
+    "files": {
+      "utils.py": "def add(a, b):\n    return a + b\n"
+    },
+    "scripted": [
+      [
+        {
+          "tool": "edit",
+          "args": {
+            "path": "utils.py",
+            "old": "    return a + b\n",
+            "new": "    return a + b\n\n\ndef mul(a, b):\n    return a * b\n"
+          }
+        }
+      ]
+    ]
+  },
+  {
+    "id": "fix-json-trailing-comma",
+    "prompt": "config.json is invalid JSON due to a trailing comma. Fix it while preserving port 8080 and host localhost.",
+    "verify": "python -c \"import json; data = json.load(open('config.json')); assert data['port'] == 8080 and data['host'] == 'localhost'\"",
+    "files": {
+      "config.json": "{\n  \"host\": \"localhost\",\n  \"port\": 8080,\n}\n"
+    },
+    "scripted": [
+      [
+        {
+          "tool": "edit",
+          "args": {
+            "path": "config.json",
+            "old": "\"port\": 8080,\n}",
+            "new": "\"port\": 8080\n}"
+          }
+        }
+      ]
+    ]
+  },
+  {
+    "id": "add-json-debug-key",
+    "prompt": "Add a boolean \"debug\" key set to false to settings.json without changing the existing keys.",
+    "verify": "python -c \"import json; data = json.load(open('settings.json')); assert data == {'name': 'demo', 'retries': 3, 'debug': False}\"",
+    "files": {
+      "settings.json": "{\n  \"name\": \"demo\",\n  \"retries\": 3\n}\n"
+    },
+    "scripted": [
+      [
+        {
+          "tool": "edit",
+          "args": {
+            "path": "settings.json",
+            "old": "  \"retries\": 3\n}",
+            "new": "  \"retries\": 3,\n  \"debug\": false\n}"
+          }
+        }
+      ]
+    ]
+  },
+  {
+    "id": "rename-typo-variable",
+    "prompt": "Fix the misspelled parameter `usre` in src/app.py to `user` and update its use in the f-string.",
+    "verify": "python -m py_compile src/app.py && grep -q 'def greet(user):' src/app.py && ! grep -q 'usre' src/app.py",
+    "files": {
+      "src/app.py": "def greet(usre):\n    return f\"Hello, {usre}!\"\n"
+    },
+    "scripted": [
+      [
+        {
+          "tool": "edit",
+          "args": {
+            "path": "src/app.py",
+            "old": "def greet(usre):\n    return f\"Hello, {usre}!\"",
+            "new": "def greet(user):\n    return f\"Hello, {user}!\""
+          }
+        }
+      ]
+    ]
+  },
+  {
+    "id": "fix-broken-indentation",
+    "prompt": "service.py does not compile because the function body is not indented. Fix the indentation.",
+    "verify": "python -m py_compile service.py && python -c \"from service import is_ready; assert is_ready(True) and not is_ready(False)\"",
+    "files": {
+      "service.py": "def is_ready(flag):\nreturn flag\n"
+    },
+    "scripted": [
+      [
+        {
+          "tool": "edit",
+          "args": {
+            "path": "service.py",
+            "old": "def is_ready(flag):\nreturn flag",
+            "new": "def is_ready(flag):\n    return flag"
+          }
+        }
+      ]
+    ]
+  },
+  {
+    "id": "fix-square-and-test",
+    "prompt": "maths.square computes n + n instead of n squared, and test_maths.py fails because of it. Fix square so the test passes.",
+    "verify": "python test_maths.py",
+    "files": {
+      "maths.py": "def square(n):\n    return n + n\n",
+      "test_maths.py": "from maths import square\n\nassert square(4) == 16\nprint('ok')\n"
+    },
+    "scripted": [
+      [
+        {
+          "tool": "edit",
+          "args": {
+            "path": "maths.py",
+            "old": "return n + n",
+            "new": "return n * n"
+          }
+        }
+      ]
+    ]
+  },
+  {
+    "id": "update-readme-command",
+    "prompt": "README.md documents the wrong test command. Change `pytest old_tests` to `pytest tests`.",
+    "verify": "grep -q 'pytest tests' README.md && ! grep -q 'old_tests' README.md",
+    "files": {
+      "README.md": "# Demo\n\nRun tests with `pytest old_tests`.\n"
+    },
+    "scripted": [
+      [
+        {
+          "tool": "edit",
+          "args": {
+            "path": "README.md",
+            "old": "pytest old_tests",
+            "new": "pytest tests"
+          }
+        }
+      ]
+    ]
+  },
+  {
+    "id": "replace-all-placeholders",
+    "prompt": "Replace every TODO placeholder in notes.txt with DONE using replace_all.",
+    "verify": "test \"$(grep -c DONE notes.txt)\" -eq 3 && ! grep -q TODO notes.txt",
+    "files": {
+      "notes.txt": "TODO: write intro\nTODO: add examples\nTODO: proofread\n"
+    },
+    "scripted": [
+      [
+        {
+          "tool": "edit",
+          "args": {
+            "path": "notes.txt",
+            "old": "TODO",
+            "new": "DONE",
+            "replace_all": true
+          }
+        }
+      ]
+    ]
+  },
+  {
+    "id": "multi-file-version-bump",
+    "prompt": "Bump the version from 1.0.0 to 1.1.0 in both package.txt and src/version.txt.",
+    "verify": "grep -qx 'version=1.1.0' package.txt && grep -qx '1.1.0' src/version.txt",
+    "files": {
+      "package.txt": "version=1.0.0\n",
+      "src/version.txt": "1.0.0\n"
+    },
+    "scripted": [
+      [
+        {
+          "tool": "edit",
+          "args": {
+            "path": "package.txt",
+            "old": "1.0.0",
+            "new": "1.1.0"
+          }
+        },
+        {
+          "tool": "edit",
+          "args": {
+            "path": "src/version.txt",
+            "old": "1.0.0",
+            "new": "1.1.0"
+          }
+        }
+      ]
+    ]
+  },
+  {
+    "id": "create-docs-file",
+    "prompt": "Create docs/guide.md containing a single heading line '# Guide' followed by a newline. Create the docs directory as needed.",
+    "verify": "test -f docs/guide.md && grep -qx '# Guide' docs/guide.md",
+    "files": {
+      "main.py": "print('hello')\n"
+    },
+    "scripted": [
+      [
+        {
+          "tool": "bash",
+          "args": {
+            "cmd": "mkdir -p docs && printf '# Guide\\n' > docs/guide.md"
+          }
+        }
+      ]
+    ]
+  },
+  {
+    "id": "delete-obsolete-file",
+    "prompt": "Delete obsolete.txt; keep keep.txt unchanged.",
+    "verify": "test ! -e obsolete.txt && test -f keep.txt",
+    "files": {
+      "keep.txt": "keep\n",
+      "obsolete.txt": "remove me\n"
+    },
+    "scripted": [
+      [
+        {
+          "tool": "bash",
+          "args": {
+            "cmd": "rm obsolete.txt"
+          }
+        }
+      ]
+    ]
+  },
+  {
+    "id": "fix-shell-script",
+    "prompt": "scripts/check.sh prints 'status: fail'. Change it to print 'status: ok'.",
+    "verify": "test \"$(bash scripts/check.sh)\" = 'status: ok'",
+    "files": {
+      "scripts/check.sh": "#!/usr/bin/env bash\nset -euo pipefail\necho 'status: fail'\n"
+    },
+    "scripted": [
+      [
+        {
+          "tool": "edit",
+          "args": {
+            "path": "scripts/check.sh",
+            "old": "echo 'status: fail'",
+            "new": "echo 'status: ok'"
+          }
+        }
+      ]
+    ]
+  },
+  {
+    "id": "handle-edit-mismatch",
+    "prompt": "Change 'Welcome back' to 'Welcome back!' in message.txt. If an edit fails to match, read the file and correct the edit.",
+    "verify": "grep -qx 'Welcome back!' message.txt",
+    "files": {
+      "message.txt": "Welcome back\n"
+    },
+    "scripted": [
+      [
+        {
+          "tool": "edit",
+          "args": {
+            "path": "message.txt",
+            "old": "Welcome\n",
+            "new": "Hello\n"
+          }
+        }
+      ],
+      [
+        {
+          "tool": "read",
+          "args": {
+            "path": "message.txt"
+          }
+        }
+      ],
+      [
+        {
+          "tool": "edit",
+          "args": {
+            "path": "message.txt",
+            "old": "Welcome back",
+            "new": "Welcome back!"
+          }
+        }
+      ]
+    ]
+  },
+  {
+    "id": "fix-config-timeout",
+    "prompt": "Increase the [server] timeout in config.ini from 30 to 60 seconds.",
+    "verify": "grep -qx 'timeout = 60' config.ini",
+    "files": {
+      "config.ini": "[server]\ntimeout = 30\n"
+    },
+    "scripted": [
+      [
+        {
+          "tool": "edit",
+          "args": {
+            "path": "config.ini",
+            "old": "timeout = 30",
+            "new": "timeout = 60"
+          }
+        }
+      ]
+    ]
+  },
+  {
+    "id": "fix-markdown-link",
+    "prompt": "The link in docs/index.md points to guides/start.md but the file is start.md in the same directory. Fix the link target to start.md.",
+    "verify": "grep -q '](start.md)' docs/index.md",
+    "files": {
+      "docs/index.md": "See [the guide](guides/start.md).\n"
+    },
+    "scripted": [
+      [
+        {
+          "tool": "edit",
+          "args": {
+            "path": "docs/index.md",
+            "old": "guides/start.md",
+            "new": "start.md"
+          }
+        }
+      ]
+    ]
+  },
+  {
+    "id": "fix-import-name",
+    "prompt": "main.py fails because it imports `formater` instead of `formatter`. Fix the import so running main.py prints 'Ada Lovelace'.",
+    "verify": "python main.py | grep -qx 'Ada Lovelace'",
+    "files": {
+      "formatter.py": "def format_name(name):\n    return name.strip().title()\n",
+      "main.py": "from formater import format_name\n\nprint(format_name('  ada lovelace  '))\n"
+    },
+    "scripted": [
+      [
+        {
+          "tool": "edit",
+          "args": {
+            "path": "main.py",
+            "old": "from formater import format_name",
+            "new": "from formatter import format_name"
+          }
+        }
+      ]
+    ]
+  },
+  {
+    "id": "cap-noisy-output",
+    "prompt": "First run the command `seq 1 20000` to inspect the noisy log output, then fix status.txt so it says 'state: ok'.",
+    "verify": "grep -qx 'state: ok' status.txt",
+    "files": {
+      "status.txt": "state: broken\n"
+    },
+    "scripted": [
+      [
+        {
+          "tool": "bash",
+          "args": {
+            "cmd": "seq 1 20000"
+          }
+        }
+      ],
+      [
+        {
+          "tool": "edit",
+          "args": {
+            "path": "status.txt",
+            "old": "state: broken",
+            "new": "state: ok"
+          }
+        }
+      ]
+    ]
+  },
+  {
+    "id": "fix-average-return",
+    "prompt": "average(values) in report.py always returns 0. Make it return the arithmetic mean using summarize(values) / len(values), while still returning 0 for an empty list.",
+    "verify": "python -c \"from report import average; assert average([2, 4, 6]) == 4 and average([]) == 0\"",
+    "files": {
+      "report.py": "def summarize(values):\n    total = 0\n    for value in values:\n        total += value\n    return total\n\ndef average(values):\n    if not values:\n        return 0\n    return 0\n"
+    },
+    "scripted": [
+      [
+        {
+          "tool": "edit",
+          "args": {
+            "path": "report.py",
+            "old": "    if not values:\n        return 0\n    return 0",
+            "new": "    if not values:\n        return 0\n    return summarize(values) / len(values)"
+          }
+        }
+      ]
+    ]
+  }
+]

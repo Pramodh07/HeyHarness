@@ -1,0 +1,30 @@
+[tool.uv.workspace]
+members = ["python"]
+
+[dependency-groups]
+# Test runner, formatter/linter and strict type checker required by AGENTS.md.
+dev = ["pytest>=8", "ruff>=0.6", "mypy>=1.11"]
+
+# Formatter and linter required by AGENTS.md.
+[tool.ruff]
+line-length = 100
+target-version = "py312"
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "UP", "B", "SIM"]
+
+[tool.ruff.lint.per-file-ignores]
+# Tests use assert statements and local imports from helpers.
+"python/tests/**" = ["S101"]
+
+# Strict type checking required for python/hx and the eval suite by AGENTS.md.
+[tool.mypy]
+python_version = "3.12"
+strict = true
+mypy_path = "python"
+files = ["python/hx", "python/evals"]
+
+[tool.pytest.ini_options]
+testpaths = ["python/tests"]
+addopts = "-q"
+pythonpath = ["python"]

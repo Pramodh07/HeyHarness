@@ -1,0 +1,54 @@
+[package]
+name = "hxd"
+version = "0.1.0"
+edition = "2024"
+rust-version = "1.85"
+description = "Policy gate, fast file tools and sandbox launcher for the coding harness"
+publish = false
+
+[dependencies]
+serde = { version = "1.0", features = ["derive"] }
+serde_json = "1.0"
+
+[target.'cfg(windows)'.dependencies]
+windows-sys = { version = "0.101.0", features = [
+    "Win32_Foundation",
+    "Win32_NetworkManagement_NetManagement",
+    "Win32_Security",
+    "Win32_Security_Credentials",
+    "Win32_Security_Cryptography",
+    "Win32_Storage_FileSystem",
+    "Win32_System_JobObjects",
+    "Win32_System_Pipes",
+    "Win32_System_Threading",
+] }
+
+# Linux backend: fcntl for seccomp fd inheritance, openat2/rlimits/kill and
+# process-status helpers. No safe std equivalent; target-gated to Unix builds.
+[target.'cfg(unix)'.dependencies]
+libc = "0.2"
+
+[features]
+# Opt-in target for the sandbox escape suite (tests/escape.rs). Kept out of
+# plain `cargo test` so dev machines without a provisioned sandbox identity
+# stay green; invoking it without provisioning fails loudly, never skips.
+escape-suite = []
+# Opt-in Linux/WSL2 escape suite (tests/escape_wsl.rs), built for
+# x86_64-unknown-linux-musl and run inside the dedicated hx-sandbox distro.
+escape-suite-wsl = []
+
+[[test]]
+name = "escape"
+path = "tests/escape.rs"
+required-features = ["escape-suite"]
+
+[[test]]
+name = "escape_wsl"
+path = "tests/escape_wsl.rs"
+required-features = ["escape-suite-wsl"]
+
+[profile.release]
+lto = true
+codegen-units = 1
+panic = "abort"
+strip = true

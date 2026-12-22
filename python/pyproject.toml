@@ -1,0 +1,21 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "hx-harness"
+version = "0.1.0"
+description = "Agent loop, model gateway, verifier and telemetry for the hxd coding harness"
+requires-python = ">=3.12"
+dependencies = [
+    # Async HTTP client for the OpenAI-compatible model gateway.
+    "httpx>=0.27",
+    # RPC, tool-argument and tool-schema models required by AGENTS.md.
+    "pydantic>=2.7",
+]
+
+[project.scripts]
+hx = "hx.cli:main"
+
+[tool.setuptools.packages.find]
+include = ["hx*", "evals*"]
